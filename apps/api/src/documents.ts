@@ -16,7 +16,7 @@ import { mkdir, writeFile, readFile, unlink } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { Response } from "express";
 import { previewPdf } from "./document-preview";
-import { inspectPdf, renderPdfPage } from "./pdf-layout";
+import { inspectPdf, renderPdfPage, PDF_LAYOUT_VERSION } from "./pdf-layout";
 import { Repository } from "./common/repository";
 import { BaseService } from "./common/services/base.service";
 import { RequirePermission } from "./common/permissions";
@@ -182,7 +182,7 @@ export class DocumentsController {
         ? {
             pdfSha256: createHash("sha256").update(rendered).digest("hex"),
             pdfPages,
-            pdfLayoutVersion: 2,
+            pdfLayoutVersion: PDF_LAYOUT_VERSION,
           }
         : {}),
       version: 1,

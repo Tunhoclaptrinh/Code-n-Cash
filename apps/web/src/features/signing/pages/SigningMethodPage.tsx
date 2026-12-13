@@ -97,7 +97,7 @@ function MethodSelection({
     retry: false,
     staleTime: 10 * 60_000,
   });
-  const remoteMode = service.isSuccess && selected !== "IMAGE";
+  const remoteMode = !!service.data && selected !== "IMAGE";
   const request = useQuery({
     queryKey: requestKey,
     queryFn: () => getSigningRequest(contractId, stepNo),

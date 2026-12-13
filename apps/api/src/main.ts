@@ -44,7 +44,13 @@ import { ExtractionService } from "./trust/extraction-service";
 import { RulesService } from "./trust/rules-service";
 import { AuditExportController } from "./common/audit-export";
 process.env.REPO_ROOT ??= resolve(__dirname, "../../..");
-loadEnv({ path: resolve(process.env.REPO_ROOT, ".env") });
+loadEnv({
+  path: (process.env.NODE_ENV === "production"
+    ? [".env"]
+    : [".env.local", ".env"]
+  ).map((file) => resolve(process.env.REPO_ROOT!, file)),
+  quiet: true,
+});
 if (process.env.NODE_ENV !== "production")
   loadEnv({
     path: resolve(process.env.REPO_ROOT, ".env.gemini.local"),

@@ -2,11 +2,24 @@
 import json
 import re
 import sys
+import unicodedata
 import xml.etree.ElementTree as ET
 
 
 def line_text(line):
-    return ' '.join(node.text or '' for node in line.iter() if node.tag.endswith('}word'))
+    # Poppler can split a Vietnamese glyph into adjacent words ("V" + "Ị")
+    # when the document uses fallback fonts. Real spaces have a measurable gap;
+    # overlapping/abutting glyphs belong to the same word.
+    words = [node for node in line.iter() if node.tag.endswith('}word')]
+    text = ''
+    for index, word in enumerate(words):
+        separator = ' ' if index else ''
+        if index and 'xMin' in word.attrib and 'xMax' in words[index - 1].attrib:
+            gap = float(word.attrib['xMin']) - float(words[index - 1].attrib['xMax'])
+            if -0.5 <= gap <= 0.5:
+                separator = ''
+        text += separator + (word.text or '')
+    return unicodedata.normalize('NFC', text)
 
 
 # Signature blocks read "ĐẠI DIỆN BÊN MUA / role / (Ký, ...) / VỊ TRÍ KÝ 01 / signer name".
@@ -43,7 +56,7 @@ def geometry(path):
             words = [node for node in line.iter() if node.tag.endswith('}word')]
             if not words:
                 continue
-            text = ' '.join(node.text or '' for node in words)
+            text = line_text(line)
             box = dict(x=float(line.attrib['xMin']) * scale,
                        y=float(line.attrib['yMin']) * scale,
                        w=(float(line.attrib['xMax']) - float(line.attrib['xMin'])) * scale,

@@ -157,9 +157,16 @@ export class DomainService {
   }
 
   private async load(names: string[]): Promise<Tables> {
-    const tables: Tables = {};
-    for (const name of names) tables[name] = await this.repo.list(name);
-    return tables;
+    // Independent reads outside a MongoDB transaction can share the connection pool.
+    // Transactional writes retain their sequential session operations in Repository.
+    return Object.fromEntries(
+      await Promise.all(
+        [...new Set(names)].map(async (name) => [
+          name,
+          await this.repo.list(name),
+        ]),
+      ),
+    ) as Tables;
   }
 
   /** Runs the engine on the current data plus hypothetical events (preview, nothing is stored). */

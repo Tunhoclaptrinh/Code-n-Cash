@@ -80,6 +80,16 @@ export class SigningServiceController {
     return { received: true };
   }
 
+  @Get("capabilities")
+  capabilities() {
+    const provider = getSigningProvider();
+    return {
+      remote: !!provider.remote,
+      provider: provider.kind,
+      simulated: provider.simulated,
+    };
+  }
+
   @Get("device-session")
   async deviceSession(@Req() req: SessionRequest) {
     if (!remoteMode()) throw new NotFoundException("SIGNER_DISABLED");

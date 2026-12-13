@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Button, Spin } from "antd";
-import { DownloadOutlined } from "@ant-design/icons";
+import { DownloadOutlined, ReloadOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { downloadBlob } from "@codecash/ui";
 import { platform } from "../api/platform";
@@ -37,6 +37,7 @@ export function DocumentPreview({
     source: File | string;
   }>();
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const source = file ?? previewPath ?? documentId;
   const keptUrl = useRef<string | undefined>(undefined);
   useEffect(
@@ -47,6 +48,7 @@ export function DocumentPreview({
   );
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
     let url: string | undefined;
     setFailed(false);
     onReady?.(false);
@@ -69,11 +71,13 @@ export function DocumentPreview({
           blob = await platform.download("/documents/preview", {
             method: "POST",
             body,
+            signal: controller.signal,
           });
         } else
           blob = await platform.download(
             previewPath ??
               `/documents/${encodeURIComponent(documentId!)}/preview`,
+            { signal: controller.signal },
           );
         if (!active) return;
         url = URL.createObjectURL(blob);
@@ -95,6 +99,7 @@ export function DocumentPreview({
     void load();
     return () => {
       active = false;
+      controller.abort();
       if (url && !keepPrevious) URL.revokeObjectURL(url);
     };
   }, [
@@ -105,6 +110,7 @@ export function DocumentPreview({
     onReady,
     keepPrevious,
     onLoadingChange,
+    attempt,
   ]);
   const shown =
     !failed &&
@@ -122,6 +128,14 @@ export function DocumentPreview({
         type="warning"
         showIcon
         title={t("contractUpload.preview.unavailable")}
+        action={
+          <Button
+            icon={<ReloadOutlined />}
+            onClick={() => setAttempt((value) => value + 1)}
+          >
+            {t("contractUpload.preview.retry")}
+          </Button>
+        }
       />
     );
   if (!result || (result.source !== source && !keepPrevious))

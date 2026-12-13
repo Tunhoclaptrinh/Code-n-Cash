@@ -36,7 +36,13 @@ export class Repository implements OnModuleDestroy {
     if (this.driver === "mongo") {
       if (!process.env.MONGO_URI) throw new Error("MONGO_URI is required");
       this.db = await mongoose
-        .createConnection(process.env.MONGO_URI)
+        .createConnection(process.env.MONGO_URI, {
+          serverSelectionTimeoutMS: 5000,
+          connectTimeoutMS: 5000,
+          socketTimeoutMS: 30000,
+          maxPoolSize: 30,
+          maxConnecting: 6,
+        })
         .asPromise();
       for (const name of [
         "organizations",

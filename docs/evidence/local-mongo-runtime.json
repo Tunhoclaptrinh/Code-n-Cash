@@ -1,0 +1,40 @@
+{
+  "date": "2026-11-15T05:22:36.836Z",
+  "scope": "Chromium and HTTP against the local Mongo-backed development stack; outage injected only in this browser",
+  "storage": "mongo",
+  "loginReadyMs": 3055,
+  "dashboardReadyMs": 1812,
+  "restoreOutageMs": 1130,
+  "retrySucceeded": true,
+  "credentialPreservedOnOutage": true,
+  "normalApiErrors": [],
+  "unexpectedNetworkErrors": [],
+  "pageErrors": [],
+  "remoteDeviceSessionRequested": false,
+  "apiTimings": [
+    {
+      "via": "direct-api",
+      "path": "/health",
+      "status": 200,
+      "ms": 346
+    },
+    {
+      "via": "direct-api",
+      "path": "/auth/demo-accounts",
+      "status": 200,
+      "ms": 219
+    },
+    {
+      "via": "vite-proxy",
+      "path": "/health",
+      "status": 200,
+      "ms": 19
+    },
+    {
+      "via": "vite-proxy",
+      "path": "/auth/demo-accounts",
+      "status": 200,
+      "ms": 31
+    }
+  ]
+}

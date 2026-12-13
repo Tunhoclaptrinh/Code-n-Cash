@@ -1,13 +1,15 @@
+import { PageState } from "../ui/PageState";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { homeByRole, routeAllowed } from "../layout/navConfig";
 import { useSession } from "./session";
 
 /** Gate for every route except the sign-in page; a screen the role may not open leads home, which says why. */
 export function RequireAuth() {
-  const { user, restoring } = useSession();
+  const { user, restoring, restoreError, retryRestore } = useSession();
   const location = useLocation();
 
-  if (restoring) return null;
+  if (restoring) return <PageState kind="loading" />;
+  if (restoreError) return <PageState kind="error" onRetry={retryRestore} />;
   if (!user)
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   if (!routeAllowed(location.pathname, user.permissions))

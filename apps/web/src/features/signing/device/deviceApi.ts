@@ -49,9 +49,15 @@ export interface DeviceCredential {
   demoPin: string;
 }
 
-/** 404 SIGNER_DISABLED when CodeCash does not sign through the remote service. */
-export const getDeviceSession = () =>
-  platform.get<DeviceSession>("/signing/device-session");
+/** Capability discovery avoids enrolling devices when the deployment signs locally. */
+export const getDeviceSession = async (): Promise<DeviceSession | null> => {
+  const capabilities = await platform.get<{ remote: boolean }>(
+    "/signing/capabilities",
+  );
+  return capabilities.remote
+    ? platform.get<DeviceSession>("/signing/device-session")
+    : null;
+};
 
 /** A client of the signing service's device API, authenticated by the device session token. */
 export const deviceClient = (session: DeviceSession) =>

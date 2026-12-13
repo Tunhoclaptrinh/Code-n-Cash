@@ -48,7 +48,7 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const demo = useQuery({
     queryKey: ["demo-accounts"],
-    queryFn: listDemoAccounts,
+    queryFn: ({ signal }) => listDemoAccounts(signal),
     staleTime: 30_000,
     retry: 1,
     refetchOnWindowFocus: "always",

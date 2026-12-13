@@ -213,6 +213,7 @@
       "title": "Preview",
       "selectFile": "Select a file or generate a sample to preview the actual document.",
       "loading": "Rendering document…",
+      "retry": "Try again",
       "unavailable": "The document could not be rendered. Check the file or download it to open in your editor.",
       "downloadPdf": "Download preview PDF",
       "noStoredFile": "No original file has been stored. The organiser dataset does not include contract files.",

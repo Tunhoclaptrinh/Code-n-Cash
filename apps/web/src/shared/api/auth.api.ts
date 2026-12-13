@@ -2,7 +2,7 @@ import type { AuthResult, Role } from "@codecash/contracts";
 import { ApiError as HttpError } from "@codecash/api-client";
 import { platform } from "./platform";
 
-const RESTORE_RETRIES = 4;
+const RESTORE_RETRIES = 1;
 import type { User } from "./types";
 
 function storeSession(result: AuthResult): User {
@@ -34,12 +34,19 @@ export interface DemoDirectory {
 }
 
 /** Sample accounts offered on the sign-in page; empty when the API has demo sign-in off. */
-export async function listDemoAccounts(): Promise<DemoDirectory> {
+export async function listDemoAccounts(
+  signal?: AbortSignal,
+): Promise<DemoDirectory> {
   const result = await platform.get<{
     enabled: boolean;
     accounts: DemoAccount[];
     organizations: DemoDirectory["organizations"];
-  }>("/auth/demo-accounts");
+  }>(
+    "/auth/demo-accounts",
+    signal
+      ? AbortSignal.any([signal, AbortSignal.timeout(5000)])
+      : AbortSignal.timeout(5000),
+  );
   return {
     enabled: result.enabled,
     featured: result.enabled ? result.accounts : [],
@@ -63,14 +70,25 @@ export async function signInDemo(email: string): Promise<User> {
  * gateway error or a dropped connection while the server restarts is retried, so a busy or restarting
  * server does not sign the user out.
  */
-export async function getUser(_userId: string): Promise<User | null> {
+export async function getUser(
+  _userId: string,
+  signal?: AbortSignal,
+): Promise<User | null> {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await platform.get<User>("/auth/me");
+      return await platform.get<User>(
+        "/auth/me",
+        signal
+          ? AbortSignal.any([signal, AbortSignal.timeout(5000)])
+          : AbortSignal.timeout(5000),
+      );
     } catch (error) {
+      signal?.throwIfAborted();
       const signedOut = error instanceof HttpError && error.status === 401;
-      if (signedOut || attempt >= RESTORE_RETRIES) return null;
-      await new Promise((done) => setTimeout(done, 1000 * 2 ** attempt));
+      if (signedOut) return null;
+      if (attempt >= RESTORE_RETRIES) throw error;
+      await new Promise((done) => setTimeout(done, 250));
+      signal?.throwIfAborted();
     }
   }
 }

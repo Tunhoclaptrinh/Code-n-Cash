@@ -7,6 +7,7 @@ import { promisify } from "node:util";
 import { repoRoot } from "./common/paths";
 import type { PdfPagePreview } from "./domain/types";
 
+export const PDF_LAYOUT_VERSION = 3;
 const execute = promisify(execFile);
 async function temporary<T>(
   pdf: Buffer,
@@ -83,7 +84,8 @@ export async function refreshPdfLayouts(
 ) {
   const { createHash, randomUUID } = await import("node:crypto");
   const documents = (await repo.list("documents")).filter(
-    (document) => document.pdfSha256 && document.pdfLayoutVersion !== 2,
+    (document) =>
+      document.pdfSha256 && document.pdfLayoutVersion !== PDF_LAYOUT_VERSION,
   );
   for (const document of documents) {
     if (!/^[a-f0-9-]{36}$/.test(document.id)) continue;
@@ -118,11 +120,11 @@ export async function refreshPdfLayouts(
         if (
           !current ||
           current.pdfSha256 !== document.pdfSha256 ||
-          current.pdfLayoutVersion === 2
+          current.pdfLayoutVersion === PDF_LAYOUT_VERSION
         )
           return false;
         current.pdfPages = pages;
-        current.pdfLayoutVersion = 2;
+        current.pdfLayoutVersion = PDF_LAYOUT_VERSION;
         current.version++;
         current.updatedAt = now;
         for (const signing of tables.signing.filter(

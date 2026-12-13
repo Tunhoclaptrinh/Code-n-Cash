@@ -1039,7 +1039,7 @@ test("existing PDF layouts gain identity metadata without changing signed slots 
   const changed = (await repo.list("documents")).find(
     (row) => row.id === document.id,
   );
-  assert.equal(changed.pdfLayoutVersion, 2);
+  assert.equal(changed.pdfLayoutVersion, 3);
   assert.ok(
     changed.pdfPages.some((page) =>
       page.anchors?.some((anchor) => anchor.signerName),

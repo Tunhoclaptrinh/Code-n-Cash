@@ -928,7 +928,9 @@ export function confirmDigitization(
       layout.layoutDocumentSha256 !== draft.file.sha256 ||
       layout.layoutDocumentId !== draft.file.documentId
     )
-      throw new BadRequestException("DOCUMENT_CHANGED");
+      throw new BadRequestException(
+        draft.file.documentId ? "DOCUMENT_CHANGED" : "DOCUMENT_REQUIRED",
+      );
     assertSlots(
       layout.slots,
       layout.previewPages,

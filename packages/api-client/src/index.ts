@@ -41,7 +41,11 @@ export class ApiClient {
           ? await response.json()
           : await response.text();
     if (!response.ok) {
-      if (response.status === 401) this.options.onUnauthorized?.();
+      if (
+        response.status === 401 &&
+        (!this.options.getToken || this.options.getToken() === token)
+      )
+        this.options.onUnauthorized?.();
       throw new ApiError(
         response.status,
         body?.code ?? "REQUEST_FAILED",
@@ -115,7 +119,11 @@ export class ApiClient {
       { headers, signal },
     );
     if (!response.ok || !response.body) {
-      if (response.status === 401) this.options.onUnauthorized?.();
+      if (
+        response.status === 401 &&
+        (!this.options.getToken || this.options.getToken() === token)
+      )
+        this.options.onUnauthorized?.();
       throw new ApiError(response.status, "STREAM_FAILED", response.statusText);
     }
     const reader = response.body

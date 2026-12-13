@@ -5,7 +5,7 @@ import { listDemoAccounts } from "../api/auth.api";
 export function useDemoMode() {
   const demo = useQuery({
     queryKey: ["demo-accounts"],
-    queryFn: listDemoAccounts,
+    queryFn: ({ signal }) => listDemoAccounts(signal),
     staleTime: Infinity,
   });
   return demo.data?.enabled === true;
